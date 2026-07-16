@@ -1,0 +1,39 @@
+name: build-and-test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  ubuntu:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ libopencv-dev python3-opencv python3-numpy python3-pil
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test C++ behavior
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Check repository contracts
+        run: |
+          python3 tests/check_dataset.py
+          python3 tests/check_source.py
+          python3 tests/check_repository.py
+          python3 -m unittest discover -s tests -p 'test_reference_evaluator.py' -v
+          python3 tests/test_reference_evaluator.py --check-results
+
+      - name: Run C++ sample headlessly
+        run: ./build/camera_calibration --input examples/input --output .tmp/cpp --headless
+
+      - name: Recompute Python reference
+        run: python3 tools/evaluate_sample.py --input examples/input --output .tmp/reference

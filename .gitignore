@@ -1,0 +1,14 @@
+build/
+output/
+.tmp/
+.vs/
+CMakeUserPresets.json
+*.user
+*.suo
+*.pdb
+*.ilk
+*.obj
+*.idb
+*.tlog
+__pycache__/
+*.py[cod]
